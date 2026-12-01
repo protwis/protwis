@@ -101,6 +101,7 @@ STATIC_ROOT = '/protwis/static/protwis'
 STATICFILES_DIRS = (os.sep.join([BASE_DIR, "static"]),)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = '/protwis/media/protwis'
+STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
 
 # Serializer
 SESSION_SERIALIZER = 'django.contrib.sessions.serializers.PickleSerializer'
