@@ -21,17 +21,35 @@
             margin-bottom: 6px;
         }
     </style>
+    <style>
+        #Init_loader {
+            margin-left: 35%;
+            top: 40%;
+            position: absolute;
+            display: none;
+        }
+        .busy-load-container {
+            width: 80%; /* Set this to your desired width, e.g., 80% of the screen width */
+            max-width: 1000px; /* Optional: Set a maximum width */
+            text-align: center; /* Center the text */
+        }
+        .custom-loader-text {
+            white-space: nowrap; /* Prevent text from wrapping to the next line */
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
-<div id="structure-browser-selection-count">0 structure(s) selected</div>
-
-<div style='overflow-y:hidden;'>
+<div id="table_loading_status"></div>
+<div id="structure_browser_table_container" class="tm_table_container tm_visible_container" style="overflow-y:hidden;">
+    <div id="structure-browser-selection-count">0 structure(s) selected</div>
     <table class="display compact" id="structure_browser_table">
         <script type="module">
             // Populate structure browser table using TableManager
             import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
             import { InjectorTemplates } from "{% static 'home/js/tablemanager/injectors/injectortemplates.js' %}";
+            
+            TableManager.showLoadingIndicator("table_loading_status", "structure_browser_table_container");
 
             let config = null;
             try {
@@ -79,6 +97,10 @@
                 const selectionCount = document.getElementById("structure-browser-selection-count");
                 structureBrowserTable.eventPubSub.subscribe("checkboxStateChanged", function() {
                     selectionCount.textContent = `${structureBrowserTable.state.activeCheckBoxes.size} structure(s) selected`;
+                });
+
+                structureBrowserTable.ready.then(() => {
+                    TableManager.hideLoadingIndicator("table_loading_status", "structure_browser_table_container");
                 });
             }
         </script>

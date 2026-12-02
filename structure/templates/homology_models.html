@@ -57,31 +57,40 @@
 </div>
 <br><br>
 <div style="display: flex; justify-content: center;">
-    <div style='width:1500px'>
-        <table class="display compact" id="homology_models_table">
-            <script type="module">
-                // Populate the homology models table using TableManager
-                import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
+    <div id="table_loading_status"></div>
+    <div id="homology_models_table_container" class="tm_table_container tm_visible_container" style="overflow-y:hidden;">
+        <div style='width:1500px'>
+            <table class="display compact" id="homology_models_table">
+                <script type="module">
+                    // Populate the homology models table using TableManager
+                    import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
+                    
+                    TableManager.showLoadingIndicator("table_loading_status", "homology_models_table_container");
+                    
+                    let config = null;
+                    try {
+                        config = await TableManager.fetchConfiguration(
+                            'homology_models_table', //dataTableConfigName
+                            'clientside', //dataTableConfigVariant
+                            'homology_models_table', //columnConfigName
+                            'basic') //columnConfigVariant
+                    } catch(error) {
+                        console.error('Error fetching configuration:', error);
+                    }
 
-                let config = null;
-                try {
-                    config = await TableManager.fetchConfiguration(
-                        'homology_models_table', //dataTableConfigName
-                        'clientside', //dataTableConfigVariant
-                        'homology_models_table', //columnConfigName
-                        'basic') //columnConfigVariant
-                } catch(error) {
-                    console.error('Error fetching configuration:', error);
-                }
+                    if (config) {
+                        const homologyModelsTable = new TableManager(config.columnsSpecifications, 'homology_models_table');
+                        homologyModelsTable.initialiseDataTable(config.datatableConfiguration);
+                        window.tableManagers = window.tableManagers || {};
+                        window.tableManagers.homologyModelsTable = homologyModelsTable;
 
-                if (config) {
-                    const homologyModelsTable = new TableManager(config.columnsSpecifications, 'homology_models_table');
-                    homologyModelsTable.initialiseDataTable(config.datatableConfiguration);
-                    window.tableManagers = window.tableManagers || {};
-                    window.tableManagers.homologyModelsTable = homologyModelsTable;
-                }
-            </script>
-        </table>
+                        homologyModelsTable.ready.then(() => {
+                            TableManager.hideLoadingIndicator("table_loading_status", "homology_models_table_container");
+                        });
+                    }
+                </script>
+            </table>
+        </div>
     </div>
 </div>
 <br>

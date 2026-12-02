@@ -20,7 +20,9 @@
 {% endblock %}
 
 {% block content %}
-<div style='overflow-y:hidden;'>
+<div id="table_loading_status"></div>
+<div id="ligand_complex_models_table_container" class="tm_table_container tm_visible_container" style="overflow-y:hidden;">
+
     <table class="display compact" id='ligand_complex_models_table'>
         <!-- Dependencies for ligand structure popover -->
             <script src="{% static 'home/js/PeptideLayoutEngine.js' %}"></script>
@@ -30,6 +32,8 @@
             // Populate ligand complex models table using TableManager
             import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
             import { InjectorTemplates } from "{% static 'home/js/tablemanager/injectors/injectortemplates.js' %}";
+
+            TableManager.showLoadingIndicator("table_loading_status", "ligand_complex_models_table_container");
 
             let config = null;
             try {
@@ -63,6 +67,10 @@
                 );
 
                 ligandComplexModelsTable.initialiseDataTable(config.datatableConfiguration);
+                
+                ligandComplexModelsTable.ready.then(() => {
+                    TableManager.hideLoadingIndicator("table_loading_status", "ligand_complex_models_table_container");
+                });
             }
         </script>
     </table>
