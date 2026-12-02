@@ -356,16 +356,16 @@ class TableManager {
     this._updateCategoryCountCells(counts);
   }
 
-/**
- * Builds the complete table structure before the DataTable is created: the table header with all of its rows
- * (super-header, primary header, category count and filter rows, in that order) and the table body.
- * Every header row has one cell per column, hidden columns included, because DataTables lays the header out over all
- * columns and removes the cells of hidden columns itself. Rows other than the primary header row are marked
- * data-dt-order="disable" so DataTables adds no ordering icons or listeners to them.
- * @param {Object} dataTableOptions - The options for the DataTable.
- * @returns - A dictionary-like object containing references to the table, table header, header rows and table body
- *   HTML elements, and titleRowIndex, the index of the primary header row within the table header.
- */
+  /**
+   * Builds the complete table structure before the DataTable is created: the table header with all of its rows
+   * (super-header, primary header, category count and filter rows, in that order) and the table body.
+   * Every header row has one cell per column, hidden columns included, because DataTables lays the header out over all
+   * columns and removes the cells of hidden columns itself. Rows other than the primary header row are marked
+   * data-dt-order="disable" so DataTables adds no ordering icons or listeners to them.
+   * @param {Object} dataTableOptions - The options for the DataTable.
+   * @returns - A dictionary-like object containing references to the table, table header, header rows and table body
+   *   HTML elements, and titleRowIndex, the index of the primary header row within the table header.
+   */
   createTableStructure(dataTableOptions) {
     let table = document.getElementById(this.tableId);
 
@@ -1020,6 +1020,34 @@ class TableManager {
       console.error("Error fetching table configuration:", err);
       throw err;
     }
+  }
+
+  static showLoadingIndicator(loadingDivId, tableDivId) {
+
+    let loadingDivParent = document.getElementById(loadingDivId)
+    loadingDivParent.classList.add("tm_loading_notice_parent");
+    loadingDivParent.classList.add("tm_visible_container");
+    
+    let loadingDiv = document.createElement("div")
+    loadingDiv.classList.add("tm_loading_notice_container");
+
+    let loadingText = document.createElement("span");
+    loadingText.textContent = "Loading..."; 
+    let loadingSpinner = document.createElement("img");
+    loadingSpinner.src = "/static/home/images/gpcr_loading.gif";
+    
+    loadingDiv.appendChild(loadingText);
+    loadingDiv.appendChild(loadingSpinner);
+    loadingDivParent.appendChild(loadingDiv);
+
+    document.getElementById(tableDivId).classList.add("tm_hidden_container");
+  }
+
+  static hideLoadingIndicator(loadingDivId, tableDivId) {
+    document.getElementById(tableDivId).classList.remove("tm_hidden_container");
+    document.getElementById(tableDivId).classList.add("tm_visible_container");
+    document.getElementById(loadingDivId).classList.remove("tm_visible_container");
+    document.getElementById(loadingDivId).classList.add("tm_hidden_container");
   }
 }
 
