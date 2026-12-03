@@ -1504,17 +1504,7 @@ function toggleFullScreen(fullScreenElement) {
     }
 }
 
-$('#single-crystal-group-pdbs-modal-table').on('shown.bs.modal', function (e) {
-  showPDBtable('#single-crystal-group-pdbs-modal-table');
-})
-
 $(document).ready(function() {
-    // Get PDBs for table build
-    $.get('/contactnetwork/pdbtabledata', function ( data ) {
-      $('#single-crystal-group-pdbs-modal-table .tableview').html(data);
-      pdbtabledata = data;
-    });
-
     // Single group of PDB files
     initializeButtons('#single-crystal-group-tab', renderTree);
     initializeTopButtons('#single-crystal-group-tab');

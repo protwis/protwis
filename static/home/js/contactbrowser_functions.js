@@ -1578,39 +1578,6 @@ function intersect(a, b) {
     });
 }
 
-// pdbTableDataReady is the in-flight/settled $.get() promise from initializePdbChooserTables()
-// below -- the modal's .tableview div starts empty and only gets its real <table> once that
-// response lands, so showPDBtable() must wait on it instead of racing it (racing it binds
-// DataTables/yadcf to a table that doesn't exist yet, throwing "Cannot read properties of
-// undefined (reading 'oInstance')" on the first "Select Structure" click of a session).
-var pdbTableDataReady = null;
-
-// $('#single-crystal-pdb-modal-table').on('shown.bs.modal', function (e) {
-//     $.when(pdbTableDataReady).done(function () { showPDBtable('#single-crystal-pdb-modal-table'); });
-// })
-// $('#single-crystal-group-pdbs-modal-table').on('shown.bs.modal', function (e) {
-//     $.when(pdbTableDataReady).done(function () { showPDBtable('#single-crystal-group-pdbs-modal-table'); });
-// })
-// $('#two-crystal-group-pdbs-modal-1-table').on('shown.bs.modal', function (e) {
-//     $.when(pdbTableDataReady).done(function () { showPDBtable('#two-crystal-group-pdbs-modal-1-table'); });
-// })
-// $('#two-crystal-group-pdbs-modal-2-table').on('shown.bs.modal', function (e) {
-//     $.when(pdbTableDataReady).done(function () { showPDBtable('#two-crystal-group-pdbs-modal-2-table'); });
-// })
-
-
-// function initializePdbChooserTables() {
-//     pdbTableDataReady = $.get('/contactnetwork/pdbtabledata', function (data) {
-//         $('#single-crystal-pdb-modal-table .tableview').html(data);
-//         $('#single-crystal-group-pdbs-modal-table .tableview').html(data);
-//         $('#two-crystal-group-pdbs-modal-1-table .tableview').html(data);
-//         $('#two-crystal-group-pdbs-modal-2-table .tableview').html(data);
-//         pdbtabledata = data;
-//     });
-//     $(".main_loading_overlay").hide();
-// }
-
-
 function initalizeSingleCrystalView() {
     //            initializeSegmentButtons('#single-crystal-tab');
     initializeGoButton('#single-crystal-tab', 'singleCrystalTableManager');

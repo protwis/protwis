@@ -267,107 +267,125 @@
 
 
 
-    <!-- BEGIN SINGLE CRYSTAL PDB CHOOSER MODAL -->
-    <div class="modal fade" id="single-crystal-pdb-modal-table" role="dialog">
-        <div class="modal-dialog modal-wide">
-            <!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    <h4 class="modal-title">Select a group of structures from table</h4>
-                </div>
-                <div class="modal-body">
-                      <div class="col-md-12">
-                        <div class="tableview"></div>
-                        </div>
-                      <div class="clearfix"></div>
-               </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- END SINGLE CRYSTAL PDB CHOOSER MODAL -->
-
-    <!-- BEGIN SINGLE CRYSTAL GROUP PDBS CHOOSER MODAL -->
+    <!-- BEGIN PDB CHOOSER MODALS (TableManager, pdb_data_table) -->
     <div class="modal fade" id="single-crystal-group-pdbs-modal-table" role="dialog">
         <div class="modal-dialog modal-wide">
             <!-- Modal content-->
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title">Select a group of structures</h4>
+                    <span id="single-crystal-group-pdbs-modal-text">0 structure(s) selected</span>
+                    <button type="button" class="btn btn-default pull-right" data-dismiss="modal">Close</button>
                 </div>
                 <div class="modal-body">
-                      <div class="col-md-12">
-                        <span id="single-crystal-group-pdbs-modal-text">0 structure(s) selected</span>
-                        <button type="button" onclick="resetselection();" class="btn btn-xs btn-primary reset-selection">Reset selection</button>
-                        <div class="tableview"></div>
-                      </div>
-               </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <div class="tableview">
+                        <!-- This table is populated by the TableManager -->
+                        <table id="single-crystal-group-pdb-table" width="100%" class="display"></table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- END SINGLE CRYSTAL GROUP PDBS CHOOSER MODAL -->
-
-    <!-- BEGIN TWO CRYSTAL GROUP 1 PDBS CHOOSER MODAL (GROUP 1) -->
     <div class="modal fade" id="two-crystal-group-pdbs-modal-1-table" role="dialog">
         <div class="modal-dialog modal-wide">
             <!-- Modal content-->
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title">Select a group of structures</h4>
+                    <span id="two-crystal-group-pdbs-modal-1-text">0 structure(s) selected</span>
+                    <button type="button" class="btn btn-default pull-right" data-dismiss="modal">Close</button>
                 </div>
                 <div class="modal-body">
-                        <span id="two-crystal-group-pdbs-modal-1-text">0 structure(s) selected</span>
-                        <button type="button" onclick="resetselection(this);" class="btn btn-xs btn-primary reset-selection">Reset selection</button>
-                        <div class="tableview group-number-1" group-number="1"></div>
-               </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <div class="tableview">
+                        <!-- This table is populated by the TableManager -->
+                        <table id="two-crystal-group-1-pdb-table" width="100%" class="display"></table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- END TWO CRYSTAL GROUP 1 PDBS CHOOSER MODAL (GROUP 1) -->
-
-    <!-- BEGIN TWO CRYSTAL GROUP PDBS CHOOSER MODAL (GROUP 2) -->
     <div class="modal fade" id="two-crystal-group-pdbs-modal-2-table" role="dialog">
         <div class="modal-dialog modal-wide">
             <!-- Modal content-->
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title">Select a group of structures</h4>
+                    <span id="two-crystal-group-pdbs-modal-2-text">0 structure(s) selected</span>
+                    <button type="button" class="btn btn-default pull-right" data-dismiss="modal">Close</button>
                 </div>
                 <div class="modal-body">
-                        <span id="two-crystal-group-pdbs-modal-2-text">0 structure(s) selected</span>
-                        <button type="button" onclick="resetselection(this);" class="btn btn-xs btn-primary reset-selection">Reset selection</button>
-                        <div class="tableview group-number-2" group-number="2"></div>
-               </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <div class="tableview">
+                        <!-- This table is populated by the TableManager -->
+                        <table id="two-crystal-group-2-pdb-table" width="100%" class="display"></table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- END TWO CRYSTAL GROUP PDBS CHOOSER MODAL (GROUP 2) -->
+    <script type="module">
+        import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
+        import { InjectorTemplates } from "{% static 'home/js/tablemanager/injectors/injectortemplates.js' %}";
+
+        window.tableManagers = window.tableManagers || {};
+
+        // Each chooser table writes its selection into the hidden input that the tab's Go button reads
+        const choosers = [
+            { name: 'singleCrystalGroupTableManager', tableId: 'single-crystal-group-pdb-table',
+              input: '#single-crystal-group-tab .crystal-pdb', count: '#single-crystal-group-tab .crystal-count',
+              modalText: '#single-crystal-group-pdbs-modal-text' },
+            { name: 'twoCrystalGroup1TableManager', tableId: 'two-crystal-group-1-pdb-table',
+              input: '#two-crystal-groups-tab .crystal-group-1-pdbs', count: '#two-crystal-groups-tab .crystal-count-1',
+              modalText: '#two-crystal-group-pdbs-modal-1-text' },
+            { name: 'twoCrystalGroup2TableManager', tableId: 'two-crystal-group-2-pdb-table',
+              input: '#two-crystal-groups-tab .crystal-group-2-pdbs', count: '#two-crystal-groups-tab .crystal-count-2',
+              modalText: '#two-crystal-group-pdbs-modal-2-text' },
+        ];
+
+        function initChooser(config, chooser) {
+            // Config must be cloned or the TableManager will modify it and break the other tables that use the same config
+            config = structuredClone(config);
+            const tableManager = new TableManager(config.columnsSpecifications, chooser.tableId);
+
+            tableManager.superHeaderInjectors.registerInjector("Receptor State", function(cellElementArray) {
+                return InjectorTemplates.addInfoIconLink(cellElementArray, "https://docs.gpcrdb.org/structures.html#structure-descriptors");
+            });
+
+            tableManager.initialiseDataTable(config.datatableConfiguration);
+
+            tableManager.eventPubSub.subscribe("checkboxStateChanged", function() {
+                const pdbs = [];
+                tableManager.state.activeCheckBoxes.forEach(cb => pdbs.push(cb.data.pdb_id));
+                document.querySelector(chooser.input).value = JSON.stringify(pdbs);
+                document.querySelector(chooser.count).textContent = pdbs.length;
+                document.querySelector(chooser.modalText).textContent = `${pdbs.length} structure(s) selected`;
+            });
+
+            window.tableManagers[chooser.name] = tableManager;
+            return tableManager;
+        }
+
+        try {
+            const config = await TableManager.fetchConfiguration(
+                'pdb_data_table', //dataTableConfigName
+                'clientside', //dataTableConfigVariant
+                'pdb_data_table', //columnConfigName
+                'basic' //columnConfigVariant
+            );
+            // Initialise the first table before the others, so they reuse its cached data response
+            await initChooser(config, choosers[0]).ready;
+            choosers.slice(1).forEach(chooser => initChooser(config, chooser));
+        } catch (error) {
+            console.error('Error initialising PDB chooser tables:', error);
+        }
+    </script>
+    <!-- END PDB CHOOSER MODALS -->
 {% endblock %}
 {% block addon_js %}
     <script type="text/javascript" src="{% static 'home/js/snap.svg-v5.min.js' %}"> </script>
     <script type="text/javascript" src="{% static 'home/js/typeahead.bundle.min.js' %}"> </script>
 
-    <script src="{% static 'home/js/jquery.dataTables.min.js' %}"> </script>
-    <script src="{% static 'home/js/selection.js' %}"> </script>
-    <script src="{% static 'home/js/jquery.dataTables.yadcf.js' %}"> </script>
-    <script src="{% static 'home/js/select2.js' %}"> </script>
-    <script src="{% static 'home/js/jquery.tablesorter.js' %}"></script>
+    <script src="{% static 'home/js/frameworks/datatables/datatables_3.1.4_bundle_min.js' %}"> </script>
+    <script src="{% static 'home/js/frameworks/select2/4.1.0/select2.min.js' %}"> </script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 
     <!-- NGL -->
@@ -389,8 +407,6 @@
     <!-- Hiveplot -->
     <script type="text/javascript" src="{% static 'home/js/hiveplot.js' %}"> </script>
 
-    <!-- PDB table -->
-    <script type="text/javascript" src="{% static 'home/js/fixed_columns.js' %}"> </script>
 
 
     <!-- TODO: Solve the conflict between flareplot-main.js and the existing PDB selector -->
@@ -748,7 +764,7 @@
               renderSecondary($(this).attr('id'))
             }
           });
-          oTable[selector] = $(selector+' .primary-table').DataTable({
+          $(selector+' .primary-table').DataTable({
                 'scrollX': true,
                 // 'paging': true,
                 // 'autoWidth': true,
@@ -875,38 +891,6 @@
             flareplot[$( "#freq-flare-slider-range-1").data("referenceContainer")].updateRangeTwoGroups(g1[0], g1[1], g2[0], g2[1], diff[0], diff[1]);
         }
 
-        // pdbTableDataReady is the in-flight/settled $.get() promise from
-        // initializePdbChooserTables() below -- the modal's .tableview div starts empty and only
-        // gets its real <table> once that response lands, so showPDBtable() must wait on it
-        // instead of racing it (racing it binds DataTables/yadcf to a table that doesn't exist
-        // yet, throwing "Cannot read properties of undefined (reading 'oInstance')" on the first
-        // "Select Structure" click of a session).
-        var pdbTableDataReady = null;
-
-        $('#single-crystal-pdb-modal-table').on('shown.bs.modal', function (e) {
-          $.when(pdbTableDataReady).done(function () { showPDBtable('#single-crystal-pdb-modal-table'); });
-        })
-        $('#single-crystal-group-pdbs-modal-table').on('shown.bs.modal', function (e) {
-          $.when(pdbTableDataReady).done(function () { showPDBtable('#single-crystal-group-pdbs-modal-table'); });
-        })
-        $('#two-crystal-group-pdbs-modal-1-table').on('shown.bs.modal', function (e) {
-          $.when(pdbTableDataReady).done(function () { showPDBtable('#two-crystal-group-pdbs-modal-1-table'); });
-        })
-        $('#two-crystal-group-pdbs-modal-2-table').on('shown.bs.modal', function (e) {
-          $.when(pdbTableDataReady).done(function () { showPDBtable('#two-crystal-group-pdbs-modal-2-table'); });
-        })
-
-
-        function initializePdbChooserTables() {
-          pdbTableDataReady = $.get('pdbtabledata', function ( data ) {
-            $('#single-crystal-pdb-modal-table .tableview').html(data);
-            $('#single-crystal-group-pdbs-modal-table .tableview').html(data);
-            $('#two-crystal-group-pdbs-modal-1-table .tableview').html(data);
-            $('#two-crystal-group-pdbs-modal-2-table .tableview').html(data);
-            pdbtabledata = data;
-          });
-        }
-
 
         function initializeSingleGroupCrystalView() {
             initializeGoButton('#single-crystal-group-tab', renderData, true);
@@ -921,9 +905,6 @@
         }
 
         $(document).ready(function() {
-            // Get PDBs for table build
-            initializePdbChooserTables();
-
             // Single group of PDB files
             initializeSingleGroupCrystalView();
 
@@ -947,9 +928,9 @@
     </script>
 {% endblock %}
 {% block addon_css %}
-    <link rel="stylesheet" href="{% static 'home/css/jquery.dataTables.min.css' %}" type="text/css" />
-    <link rel="stylesheet" href="{% static 'home/css/yadcf_bootstrap_version.css' %}" type="text/css" />
-    <link rel="stylesheet" href="{% static 'home/css/select2.css' %}" type="text/css" />
+    <link rel="stylesheet" href="{% static 'home/css/frameworks/select2/4.1.0/select2.min.css' %}" type="text/css" />
+    <link rel="stylesheet" href="{% static 'home/css/frameworks/datatables/datatables_bundle-3.1.4_min.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/tablemanager.css' %}">
     <style type="text/css">
         .select2-result-label{
             font-size:x-small;
