@@ -1,0 +1,21 @@
+{
+  "serverSide": true,
+  "processing": true,
+  "deferRender": true,
+  "scrollX": true,
+  "layout": {
+    "topEnd": "pageLength",
+    "topStart": "buttons"
+  },
+  "ajax": {
+    "url": "/table_provider/ligand_complex_models_table",
+    "type": "GET",
+    "cache": false,
+    "dataSrc":  "data"
+  },
+  "order": [[2, "asc"]],
+  "nullValuePlaceholder": "-",
+  "lengthMenu": [25, 50, 100, 200],
+  "buttons": [ "clear_selection_default", "clear_filters_default", "column_visibility", "excel_default"],
+  "fixedWidthTable": true
+}

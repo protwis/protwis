@@ -1,0 +1,27 @@
+{
+  "serverSide": true,
+  "processing": true,
+  "deferRender": true,
+  "scrollX": true,
+  "layout": {
+    "topEnd": "pageLength",
+   	"topStart": "buttons"
+	},
+  "fixedColumns": { "left": 2 },
+  "ajax": {
+    "url": "/table_provider/pdb_data_table",
+    "type": "GET",
+    "cache": false,
+    "dataSrc":  "data"           
+    
+  },
+  "order": {
+		"name": "uniprot",
+		"dir": "asc"
+	},
+  "lengthMenu": [25, 50, 100, 200],
+  "nullValuePlaceholder": "-",
+  "showCategoryCounts": false,
+  "buttons": [ "clear_selection_default", "clear_filters_default", "column_visibility", "closest_to_human_toggle", "best_resolution_toggle"],
+  "fixedWidthTable": true
+}

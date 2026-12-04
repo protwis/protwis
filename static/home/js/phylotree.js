@@ -1158,10 +1158,6 @@ function toggleFullScreen(fullScreenElement) {
     }
 }
 
-$('#single-crystal-group-pdbs-modal-table').on('shown.bs.modal', function (e) {
-  showPDBtable('#single-crystal-group-pdbs-modal-table');
-})
-
 function getCookie(c_name) {
     if (document.cookie.length > 0) {
         c_start = document.cookie.indexOf(c_name + "=");

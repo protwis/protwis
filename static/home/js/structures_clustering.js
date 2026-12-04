@@ -455,7 +455,6 @@ function addGroup(selector, node) {
   // Toggle buttons
   if (group1.length > 0 || group2.length > 0){
     $("#CN-button").removeClass("disabled");
-//            $("#DN-button").removeClass("disabled");
   }
 
   // update selection with PDB codes
@@ -836,7 +835,6 @@ function removeGroup(selector, node) {
   // Toggle buttons
   if (group1.length == 0 && group2.length == 0){
     $("#CN-button").addClass("disabled");
-//            $("#DN-button").addClass("disabled");
   }
 
   // update selection with PDB codes
@@ -1383,7 +1381,6 @@ function initializeButtons(selector, treeFunction) {
                 $(".zoombutton-container").removeClass("hidden");
                 $(".tree-toggles").removeClass("hidden");
 
-//                        $("#DN-button").addClass("disabled");
                 firstTreeClick = true;
 
                 // zoom + pan - internal zoom of phylotree is buggy
@@ -1416,13 +1413,10 @@ function initializeButtons(selector, treeFunction) {
     });
 
     $(selector + ' #CN-button').click(function(){ if (!$(this).hasClass("disabled")) { submitToPage("CN"); }});
-//            $(selector + ' #DN-button').click(function(){ if (!$(this).hasClass("disabled")) { submitToPage("DN") }});
 }
 
 function submitToPage(destination){
   var url = "/contactnetwork/interactions";
-  if (destination=="DN")
-      url = "/contactnetwork/distances";
 
   var form = $('<form action="' + url + '" method="post">' +
       '<textarea name="pdbs1" id="submit-pdbs1" />' +
@@ -1504,17 +1498,7 @@ function toggleFullScreen(fullScreenElement) {
     }
 }
 
-$('#single-crystal-group-pdbs-modal-table').on('shown.bs.modal', function (e) {
-  showPDBtable('#single-crystal-group-pdbs-modal-table');
-})
-
 $(document).ready(function() {
-    // Get PDBs for table build
-    $.get('/contactnetwork/pdbtabledata', function ( data ) {
-      $('#single-crystal-group-pdbs-modal-table .tableview').html(data);
-      pdbtabledata = data;
-    });
-
     // Single group of PDB files
     initializeButtons('#single-crystal-group-tab', renderTree);
     initializeTopButtons('#single-crystal-group-tab');
