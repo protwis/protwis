@@ -1,5 +1,3 @@
-
-
 /**
  * Base class for buttons that act on the items selected through the table's checkbox column.
  * The button is disabled until at least one row is selected. Subclasses set button_config.text and implement _onClick.
@@ -694,7 +692,7 @@ function runExcelExport(tableManagerReference, rows, buttonApi, e, dt, node, con
                 // Buttons exports every header row DataTables knows about. Keep the super-headers (optional) and column titles,
                 // and drop the category count and filter rows below the title row.
                 const keepSuperHeaders = tableManagerReference.dataTablesOptions.exportKeepSuperHeaders ?? true;
-                const headerOffset = tableManagerReference.hasSuperHeaders() && keepSuperHeaders ? 0 : 1;
+                const headerOffset = tableManagerReference.hasSuperHeaders() && !keepSuperHeaders ? 1 : 0;
                 
                 data.headerStructure = data.headerStructure.slice(headerOffset, tableManagerReference.titleRowIndex + 1);                
 
@@ -3314,28 +3312,30 @@ export { Checkbox, MasterCheckbox };
 
 // Popups close when the user clicks anywhere else. One document listener serves every popup, and popups that have been
 // removed from the page (e.g. a destroyed table) are dropped from the set as they are found.
-const closeOnOutsideClick = new Set();
+const closeOnOutsideClick = new Map(); // popup -> opener element (or null) that does not count as an outside click
 let outsideClickListenerAdded = false;
 
 /**
  * Registers a popup to be closed by the next click anywhere on the document. The document listener is added once, on
  * first use. Used by the filter symbol popups and the list popup.
  * @param {HTMLElement} popup - The popup element.
+ * @param {HTMLElement} [opener] - The element that toggles the popup. Clicks on it do not dismiss the popup here, so its
+ * own click handler can see the current state and toggle.
  */
-function registerPopupForOutsideClick(popup) {
+function registerPopupForOutsideClick(popup, opener = null) {
     if (!outsideClickListenerAdded) {
         outsideClickListenerAdded = true;
-        document.addEventListener("click", () => {
-            for (const p of closeOnOutsideClick) {
+        document.addEventListener("click", (e) => {
+            for (const [p, opener] of closeOnOutsideClick) {
                 if (!p.isConnected) {
                     closeOnOutsideClick.delete(p);
-                } else {
+                } else if (!(opener && opener.contains(e.target))) {
                     p.classList.remove("tm-open");
                 }
             }
         }, true);
     }
-    closeOnOutsideClick.add(popup);
+    closeOnOutsideClick.set(popup, opener);
 }
 
 // The list popup is attached to the document body rather than the cell, so the scroll body of a scrollX table does not
@@ -4760,11 +4760,7 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
         item.title = name;
         item.textContent = label;
         item.classList.add("tm-symbol-popup-item");
-        item.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            // Focusing the select2 search field below opens its dropdown. If this mousedown then bubbled to the
-            // document, select2's outside-click handler would close the dropdown again and clear the typed symbol.
-            e.stopPropagation();
+        const insertSymbol = () => {
             const input = getTextInput();
             if (!input) {
                 return;
@@ -4773,6 +4769,20 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
             // Lets listeners such as select2's search box react to the inserted symbol
             input.dispatchEvent(new Event("input", { bubbles: true }));
             input.focus();
+        };
+        item.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            // Focusing the select2 search field below opens its dropdown. If this mousedown then bubbled to the
+            // document, select2's outside-click handler would close the dropdown again and clear the typed symbol.
+            e.stopPropagation();
+            insertSymbol();
+        });
+        // Keyboard (Enter/Space) and assistive-technology activation dispatch only click, with no mousedown. A real
+        // mouse click has detail >= 1 and was already handled on mousedown, so only handle detail === 0 here.
+        item.addEventListener("click", (e) => {
+            if (e.detail === 0) {
+                insertSymbol();
+            }
         });
         popup.appendChild(item);
     }
@@ -4792,7 +4802,7 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
         }
     });
 
-    registerPopupForOutsideClick(popup);
+    registerPopupForOutsideClick(popup, symbolBtn);
     // Attached to the body rather than the filter wrapper, so the table header does not clip it. Being detached from
     // the button, it is closed on scroll instead of following it.
     document.body.appendChild(popup);
@@ -4819,6 +4829,10 @@ export { addSymbolPopupIfEnabled };
  */
 class TextFilter extends FilterBase {
 
+    // Incremented by every apply and by Clear Filters. Server-side, getOptions() is asynchronous, so an apply that
+    // finds the id changed when it resumes has been superseded and drops its result.
+    _applyId = 0;
+
     /**
      * Creates the text input, wrapped with the symbol popup button if show_symbol_popup is set.
      * @param {Object} tableManagerReference - The table manager that owns the table.
@@ -4832,6 +4846,9 @@ class TextFilter extends FilterBase {
                 this.apply(input.value, tableManagerReference);
             }
         });
+
+        // Invalidate any apply still waiting for options, so it can't reapply text Clear Filters has just removed
+        tableManagerReference.eventPubSub.subscribe("filtersCleared", () => { this._applyId++; });
 
         const wrapper = document.createElement("div");
         wrapper.classList.add("tm-text-filter-wrapper");
@@ -4855,6 +4872,9 @@ class TextFilter extends FilterBase {
             return;
         }
 
+        // Each call supersedes any earlier one still waiting on the options (see _applyId)
+        const applyId = ++this._applyId;
+
         const dataSource = tableManagerReference.dataSource;
         const searchValue = normalizeForSearch(text.trim());
 
@@ -4865,6 +4885,10 @@ class TextFilter extends FilterBase {
             // Client-side these are the raw cell data (strings, {content, formatting} objects or links), server-side
             // the raw database values.
             const options = await dataSource.getOptions(this.column);
+            // The options may arrive after Clear Filters or a newer apply; the stale text must not be applied then
+            if (applyId !== this._applyId) {
+                return;
+            }
             const searchOptions = new Set(options.map((option) => normalizeForSearch(this.dataType.optionText(option))));
 
             // If the search value is not one of the unique values, use a "contains" search to allow for partial matches.
@@ -4879,6 +4903,7 @@ class TextFilter extends FilterBase {
 }
 
 export { TextFilter };
+
 
 
 // This class represents the TableManager, which is responsible for managing the data table and its associated columns, filters, and rendering logic.
@@ -5231,16 +5256,16 @@ class TableManager {
     this._updateCategoryCountCells(counts);
   }
 
-/**
- * Builds the complete table structure before the DataTable is created: the table header with all of its rows
- * (super-header, primary header, category count and filter rows, in that order) and the table body.
- * Every header row has one cell per column, hidden columns included, because DataTables lays the header out over all
- * columns and removes the cells of hidden columns itself. Rows other than the primary header row are marked
- * data-dt-order="disable" so DataTables adds no ordering icons or listeners to them.
- * @param {Object} dataTableOptions - The options for the DataTable.
- * @returns - A dictionary-like object containing references to the table, table header, header rows and table body
- *   HTML elements, and titleRowIndex, the index of the primary header row within the table header.
- */
+  /**
+   * Builds the complete table structure before the DataTable is created: the table header with all of its rows
+   * (super-header, primary header, category count and filter rows, in that order) and the table body.
+   * Every header row has one cell per column, hidden columns included, because DataTables lays the header out over all
+   * columns and removes the cells of hidden columns itself. Rows other than the primary header row are marked
+   * data-dt-order="disable" so DataTables adds no ordering icons or listeners to them.
+   * @param {Object} dataTableOptions - The options for the DataTable.
+   * @returns - A dictionary-like object containing references to the table, table header, header rows and table body
+   *   HTML elements, and titleRowIndex, the index of the primary header row within the table header.
+   */
   createTableStructure(dataTableOptions) {
     let table = document.getElementById(this.tableId);
 
@@ -5895,7 +5920,7 @@ class TableManager {
       console.error("Error fetching table configuration:", err);
       throw err;
     }
-  }  
+  }
 
   static showLoadingIndicator(loadingDivId, tableDivId) {
 

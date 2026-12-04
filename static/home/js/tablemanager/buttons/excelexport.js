@@ -50,7 +50,7 @@ function runExcelExport(tableManagerReference, rows, buttonApi, e, dt, node, con
                 // Buttons exports every header row DataTables knows about. Keep the super-headers (optional) and column titles,
                 // and drop the category count and filter rows below the title row.
                 const keepSuperHeaders = tableManagerReference.dataTablesOptions.exportKeepSuperHeaders ?? true;
-                const headerOffset = tableManagerReference.hasSuperHeaders() && keepSuperHeaders ? 0 : 1;
+                const headerOffset = tableManagerReference.hasSuperHeaders() && !keepSuperHeaders ? 1 : 0;
                 
                 data.headerStructure = data.headerStructure.slice(headerOffset, tableManagerReference.titleRowIndex + 1);                
 

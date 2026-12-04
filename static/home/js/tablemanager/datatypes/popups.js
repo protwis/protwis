@@ -2,28 +2,30 @@
 
 // Popups close when the user clicks anywhere else. One document listener serves every popup, and popups that have been
 // removed from the page (e.g. a destroyed table) are dropped from the set as they are found.
-const closeOnOutsideClick = new Set();
+const closeOnOutsideClick = new Map(); // popup -> opener element (or null) that does not count as an outside click
 let outsideClickListenerAdded = false;
 
 /**
  * Registers a popup to be closed by the next click anywhere on the document. The document listener is added once, on
  * first use. Used by the filter symbol popups and the list popup.
  * @param {HTMLElement} popup - The popup element.
+ * @param {HTMLElement} [opener] - The element that toggles the popup. Clicks on it do not dismiss the popup here, so its
+ * own click handler can see the current state and toggle.
  */
-function registerPopupForOutsideClick(popup) {
+function registerPopupForOutsideClick(popup, opener = null) {
     if (!outsideClickListenerAdded) {
         outsideClickListenerAdded = true;
-        document.addEventListener("click", () => {
-            for (const p of closeOnOutsideClick) {
+        document.addEventListener("click", (e) => {
+            for (const [p, opener] of closeOnOutsideClick) {
                 if (!p.isConnected) {
                     closeOnOutsideClick.delete(p);
-                } else {
+                } else if (!(opener && opener.contains(e.target))) {
                     p.classList.remove("tm-open");
                 }
             }
         }, true);
     }
-    closeOnOutsideClick.add(popup);
+    closeOnOutsideClick.set(popup, opener);
 }
 
 // The list popup is attached to the document body rather than the cell, so the scroll body of a scrollX table does not

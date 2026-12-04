@@ -12,6 +12,10 @@ import { ListBase } from "../datatypes/listbase.js";
  */
 class TextFilter extends FilterBase {
 
+    // Incremented by every apply and by Clear Filters. Server-side, getOptions() is asynchronous, so an apply that
+    // finds the id changed when it resumes has been superseded and drops its result.
+    _applyId = 0;
+
     /**
      * Creates the text input, wrapped with the symbol popup button if show_symbol_popup is set.
      * @param {Object} tableManagerReference - The table manager that owns the table.
@@ -25,6 +29,9 @@ class TextFilter extends FilterBase {
                 this.apply(input.value, tableManagerReference);
             }
         });
+
+        // Invalidate any apply still waiting for options, so it can't reapply text Clear Filters has just removed
+        tableManagerReference.eventPubSub.subscribe("filtersCleared", () => { this._applyId++; });
 
         const wrapper = document.createElement("div");
         wrapper.classList.add("tm-text-filter-wrapper");
@@ -48,6 +55,9 @@ class TextFilter extends FilterBase {
             return;
         }
 
+        // Each call supersedes any earlier one still waiting on the options (see _applyId)
+        const applyId = ++this._applyId;
+
         const dataSource = tableManagerReference.dataSource;
         const searchValue = normalizeForSearch(text.trim());
 
@@ -58,6 +68,10 @@ class TextFilter extends FilterBase {
             // Client-side these are the raw cell data (strings, {content, formatting} objects or links), server-side
             // the raw database values.
             const options = await dataSource.getOptions(this.column);
+            // The options may arrive after Clear Filters or a newer apply; the stale text must not be applied then
+            if (applyId !== this._applyId) {
+                return;
+            }
             const searchOptions = new Set(options.map((option) => normalizeForSearch(this.dataType.optionText(option))));
 
             // If the search value is not one of the unique values, use a "contains" search to allow for partial matches.

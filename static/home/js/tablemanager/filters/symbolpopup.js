@@ -39,11 +39,7 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
         item.title = name;
         item.textContent = label;
         item.classList.add("tm-symbol-popup-item");
-        item.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            // Focusing the select2 search field below opens its dropdown. If this mousedown then bubbled to the
-            // document, select2's outside-click handler would close the dropdown again and clear the typed symbol.
-            e.stopPropagation();
+        const insertSymbol = () => {
             const input = getTextInput();
             if (!input) {
                 return;
@@ -52,6 +48,20 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
             // Lets listeners such as select2's search box react to the inserted symbol
             input.dispatchEvent(new Event("input", { bubbles: true }));
             input.focus();
+        };
+        item.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            // Focusing the select2 search field below opens its dropdown. If this mousedown then bubbled to the
+            // document, select2's outside-click handler would close the dropdown again and clear the typed symbol.
+            e.stopPropagation();
+            insertSymbol();
+        });
+        // Keyboard (Enter/Space) and assistive-technology activation dispatch only click, with no mousedown. A real
+        // mouse click has detail >= 1 and was already handled on mousedown, so only handle detail === 0 here.
+        item.addEventListener("click", (e) => {
+            if (e.detail === 0) {
+                insertSymbol();
+            }
         });
         popup.appendChild(item);
     }
@@ -71,7 +81,7 @@ function addSymbolPopupIfEnabled(column, wrapper, getTextInput) {
         }
     });
 
-    registerPopupForOutsideClick(popup);
+    registerPopupForOutsideClick(popup, symbolBtn);
     // Attached to the body rather than the filter wrapper, so the table header does not clip it. Being detached from
     // the button, it is closed on scroll instead of following it.
     document.body.appendChild(popup);
