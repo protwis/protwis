@@ -107,7 +107,8 @@ class DataTablesSerializerMixin:
         return self.anchor(content, href)
 
     def string_with_optional_formatting(self, content, formatting):
-        if len(formatting) > 0:
+        # Formatting columns are nullable, so treat None the same as an empty list
+        if formatting:
             return dict(content=content, formatting=formatting)
         return content
 
