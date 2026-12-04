@@ -27,31 +27,38 @@ class DatatablesQueryStringProcessor:
             sub_keys = re.findall(r'([^\[\]]+)', key)
             current_level = query_set
             for (i, sub_key) in enumerate(sub_keys):
+                is_index = sub_key.isdigit()
+                # A numeric sub key addresses a list, any other sub key addresses a dictionary. If the same name was
+                # already used as a scalar or as the other container type, the query string is malformed.
+                expected_type = list if is_index else dict
+                if not isinstance(current_level, expected_type):
+                    raise QueryStringProcessingError(
+                        f"Conflicting use of '{key}': '{sub_key}' cannot be applied to a "
+                        f"{type(current_level).__name__} value."
+                    )
+                if is_index:
+                    sub_key = int(sub_key)
+                    # Reject array indices above the limit to prevent unbounded allocation
+                    if sub_key > self.MAX_ARRAY_INDEX:
+                        raise QueryStringProcessingError(
+                            f"Array index {sub_key} exceeds the maximum of {self.MAX_ARRAY_INDEX}."
+                        )
+                    # Ensure the list has enough elements
+                    while len(current_level) <= sub_key:
+                        current_level.append(None)
+
                 # If it's the last sub_key, assign the value
                 if i == len(sub_keys) - 1:
                     # Flatten the value if it's a list with a single element
-                    if isinstance(value,list) and len(value) == 1:
+                    if isinstance(value, list) and len(value) == 1:
                         value = value[0]
                     current_level[sub_key] = value
                 else:
-                    if sub_key.isdigit():
-                        sub_key = int(sub_key)
-                        # Reject array indices above the limit to prevent unbounded allocation
-                        if sub_key > self.MAX_ARRAY_INDEX:
-                            raise QueryStringProcessingError(
-                                f"Array index {sub_key} exceeds the maximum of {self.MAX_ARRAY_INDEX}."
-                            )
-                        # Ensure the current level is a list and has enough elements
-                        while len(current_level) <= sub_key:
-                            current_level.append(None)
-                        # If the current level at sub_key is None, initialize it as a list or dict based on the next sub_key
-                        if current_level[sub_key] is None:
-                            current_level[sub_key] = [] if sub_keys[i+1].isdigit() else {}
-                    else:
-                        # Assume it's a dictionary key and initialize if it doesn't exist
-                        if sub_key not in current_level:
-                            current_level[sub_key] = [] if sub_keys[i+1].isdigit() else {}
+                    # Initialise the child as a list or dict based on the next sub_key, unless it already exists
+                    existing = current_level[sub_key] if is_index else current_level.get(sub_key)
+                    if existing is None:
+                        current_level[sub_key] = [] if sub_keys[i+1].isdigit() else {}
                     # Move to the next level in the hierarchy
                     current_level = current_level[sub_key]
-        
+
         return query_set
