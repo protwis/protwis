@@ -64,7 +64,7 @@ class DataTablesView(generics.ListAPIView):
     and override `scope_queryset`. The same class serves every endpoint of a table; `as_view(action=...)` selects which one
     (see `datatable_urls` in urls.py):
       list          - table rows (DataTables server-side format when `draw` is sent, otherwise {"data": [...]})
-      options       - distinct values of a column, or the checkbox rows for the pseudo column "checkbox"
+      options       - (handler: column_options) distinct values of a column, or the checkbox rows for the pseudo column "checkbox"
       range         - min/max of a numeric column
       countdistinct - distinct value counts per column, for the scoped table and for the filtered table
     """
@@ -86,7 +86,7 @@ class DataTablesView(generics.ListAPIView):
     def get(self, request, *args, **kwargs):
         handlers = {
             'list': self.list,
-            'options': self.options,
+            'options': self.column_options,
             'range': self.numeric_range,
             'countdistinct': self.count_distinct,
         }
@@ -119,7 +119,7 @@ class DataTablesView(generics.ListAPIView):
             raise FilterError(f'Invalid column requested: {column}')
         return sources[column]
 
-    def options(self, request, column):
+    def column_options(self, request, column):
         source = self._source_column(column)
         filtered = self.get_queryset()
 
