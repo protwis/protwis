@@ -70,7 +70,12 @@
                 
                 ligandComplexModelsTable.ready.then(() => {
                     TableManager.hideLoadingIndicator("table_loading_status", "ligand_complex_models_table_container");
+                }, (error) => {
+                    console.error("Error loading table data:", error);
+                    TableManager.showLoadingError("table_loading_status");
                 });
+            } else {
+                TableManager.showLoadingError("table_loading_status");
             }
         </script>
     </table>

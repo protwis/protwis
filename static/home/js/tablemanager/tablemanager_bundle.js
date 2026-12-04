@@ -5943,6 +5943,26 @@ class TableManager {
     document.getElementById(tableDivId).classList.add("tm_hidden_container");
   }
 
+  /**
+   * Replaces the loading spinner with an error message and leaves the table hidden. Use when the table
+   * configuration or data could not be loaded, so the page does not show "Loading..." forever.
+   * @param {string} loadingDivId - Id of the element holding the loading indicator.
+   * @param {string} [message] - Message to show to the user.
+   */
+  static showLoadingError(loadingDivId, message = "Failed to load the table. Please try refreshing the page.") {
+    const loadingDivParent = document.getElementById(loadingDivId);
+    loadingDivParent.classList.add("tm_loading_notice_parent");
+    loadingDivParent.classList.add("tm_visible_container");
+    loadingDivParent.classList.remove("tm_hidden_container");
+
+    const errorDiv = document.createElement("div");
+    errorDiv.classList.add("tm_loading_notice_container");
+    const errorText = document.createElement("span");
+    errorText.textContent = message;
+    errorDiv.appendChild(errorText);
+    loadingDivParent.replaceChildren(errorDiv);
+  }
+
   static hideLoadingIndicator(loadingDivId, tableDivId) {
     document.getElementById(tableDivId).classList.remove("tm_hidden_container");
     document.getElementById(tableDivId).classList.add("tm_visible_container");

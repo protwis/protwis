@@ -101,7 +101,12 @@
 
                 structureBrowserTable.ready.then(() => {
                     TableManager.hideLoadingIndicator("table_loading_status", "structure_browser_table_container");
+                }, (error) => {
+                    console.error("Error loading table data:", error);
+                    TableManager.showLoadingError("table_loading_status");
                 });
+            } else {
+                TableManager.showLoadingError("table_loading_status");
             }
         </script>
     </table>
