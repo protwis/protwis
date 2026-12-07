@@ -48,6 +48,13 @@
             box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow for effect */
             pointer-events: none; /* Prevent interaction with the tooltip */
         }
+        .scroll-top {
+            overflow-x: auto;
+            transform: rotateX(180deg);
+        }
+        .scroll-top > table {
+            transform: rotateX(180deg);
+        }
         </style>
 
 {% endblock %}
@@ -58,7 +65,7 @@
 <div class="btn-group" style="padding-left:10px;">
     <input class="btn btn-default btn-s" type="button"
           onclick="GlobalTableToExcel('proteinTable', 'phosphorylation sites data', 'ArrestinDB_phosphorylation_sites.xls')"
-          value="Excel (selection)">
+          value="Download (Excel)">
     <a id="dlink" style="display:none;"></a>
 </div>
 
@@ -73,7 +80,7 @@
 </ul>
 
 <!-- Data Table -->
-<div style="width:100%; overflow-x: scroll;">
+<div class="scroll-top" style="width:100%;">
     <table class="compact display dataTable row-border" id="proteinTable">
         <!-- Define column widths -->
         <colgroup>
@@ -230,6 +237,12 @@
         </tbody>
     </table>
 </div>
+
+<p style="padding-left:10px; max-width:1000px;">
+    Several mammalian GPCRs, as well as all invertebrate rhodopsins bind cognate
+    arrestins in the absence of receptor phosphorylation. They may depend more on
+    the negatively charged residues (D and E).
+</p>
 
 {% endblock %}
 
