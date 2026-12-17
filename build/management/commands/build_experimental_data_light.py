@@ -88,6 +88,13 @@ class Command(BaseBuild):
                             dest='no_reload',
                             default=False,
                             help='Skip ligand dump reload scripts')
+        parser.add_argument('--gtp_api_key',
+                            type=str,
+                            action='store',
+                            dest='gtp_api_key',
+                            required=True,
+                            help='Specify the Guide To Pharmacology API key to use for downloading ligand data')
+        
 
     def handle(self, *args, **options):
         if options["test_run"]:
@@ -113,7 +120,7 @@ class Command(BaseBuild):
 
         # Fetching all the Guide to Pharmacology data
         print("\n\nStarted parsing Guide to Pharmacology bioactivities data")
-        gtp = load_gtp_source_data()
+        gtp = load_gtp_source_data(options['gtp_api_key'])
         gtp_uniprot             = gtp["gtp_uniprot"]
         gtp_complete_ligands    = gtp["gtp_complete_ligands"]
         gtp_ligand_mapping      = gtp["gtp_ligand_mapping"]

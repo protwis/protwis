@@ -15,6 +15,15 @@ from build.management.commands.build_ligand_functions import _PEPTIDE_BACKBONE_S
 
 
 class Command(BaseBuild):
+
+    def add_arguments(self, parser):
+        parser.add_argument('--gtp_api_key',
+                            type=str,
+                            action='store',
+                            dest='gtp_api_key',
+                            required=True,
+                            help='Specify the Guide To Pharmacology API key to use for downloading ligand data')
+
     def handle(self, *args, **options):
         ligs_children = Ligand.objects.filter(parent__isnull=False).prefetch_related('parent', 'ids')
         ligs_all = Ligand.objects.all().prefetch_related('ligand_type')
@@ -281,7 +290,7 @@ class Command(BaseBuild):
 
         print("=====================================================================================")
         print("Checking for GtP ligand IDs (with GPCR data) missing from database")
-        gtp = load_gtp_source_data()
+        gtp = load_gtp_source_data(options['gtp_api_key'])
         source_ids = set(gtp["ligand_ids"]) | set(gtp["peptide_ligand_ids"])
         db_ids = set(
             LigandID.objects

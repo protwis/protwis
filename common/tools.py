@@ -9,7 +9,7 @@ from string import Template
 from Bio import Entrez, Medline
 from http.client import HTTPException
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from typing import List, Tuple, Optional, Dict
 import re
@@ -376,7 +376,7 @@ def fetch_from_web_api(url, index, cache_dir=False, xml=False, raw=False):
     logger.error('Failed fetching {} {} times, giving up'.format(full_url, max_tries))
     return False
 
-def get_or_create_url_cache(url, validity = -1):
+def get_or_create_url_cache(url, validity = -1, request_headers=None):
     # Hash the url
     url_hash = hashlib.md5(url.encode('utf-8')).hexdigest()
 
@@ -393,6 +393,10 @@ def get_or_create_url_cache(url, validity = -1):
         # return cached filepath when still valid
         if valid:
             return cache_file
+
+    # Convert url into request object to accomodate headers if provided
+    if request_headers is not None:
+        url = Request(url, headers=request_headers)
 
     # Data not yet exists => collect data and store in cache
     response = urlopen_with_retry(url)
