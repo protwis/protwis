@@ -291,7 +291,6 @@ function renderTree(data) {
         if (firstTreeClick){
           firstTreeClick = false;
           $("#CN-button").removeClass("disabled");
-          $("#DN-button").removeClass("disabled");
         }
         doubleclade(d);
     });

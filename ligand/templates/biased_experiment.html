@@ -1,14 +1,12 @@
 {% extends "home/base.html" %}
 {% load static %}
 {% block addon_css %}
-<link rel="stylesheet" href="{% static 'home/css/biased_ligands.css' %}" type="text/css" />
 <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}" type="text/css" />
 {% endblock %}
 
 {% block addon_js %}
 <!-- DATA TABES SCRIPT -->
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-<script src="{% static 'home/js/multifilter.js' %}"> </script>
 <script src="{% static 'home/js/datatables.min.js' %}"> </script>
 
 <script type='text/javascript'>
