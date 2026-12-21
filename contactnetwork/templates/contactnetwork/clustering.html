@@ -60,7 +60,6 @@
                                     <div class="col-md-2">
                                       <div class="hidden" id="submit-group">
                                           <div class="btn btn-success CN-button disabled" id="CN-button">Structural analysis<br/>(1 or 2 sets)</div>
-                                      <!--                        <div class="btn btn-success pull-left DN-button disabled" id="DN-button">Distance Network</div>-->
                                       </div>
                                     </div>
                                     <div class="col-md-7">
@@ -211,16 +210,56 @@
             <!-- Modal content-->
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4 class="modal-title">Select a set of structures</h4>
+                    <span id="single-crystal-group-pdbs-modal-text">0 structure(s) selected</span>
+                    <button type="button" class="btn btn-default pull-right" data-dismiss="modal">Close</button>
                 </div>
                 <div class="modal-body">
-                      <div class="col-md-12">
-                        <span id="single-crystal-group-pdbs-modal-text">0 structure(s) selected</span>
-                        <button type="button" onclick="resetselection();" class="btn btn-xs btn-primary reset-selection">Reset selection</button>
-                        <div class="tableview"></div>
-                      </div>
-               </div>
+                    <div class="col-md-12">
+                        <div class="tableview">
+                            <!-- This table is populated by the TableManager -->
+                            <table id="single-crystal-group-pdb-table" width="100%" class="display">
+                                <script type="module">
+                                    import { TableManager } from "{% static 'home/js/tablemanager/tablemanager_bundle.js' %}";
+                                    import { InjectorTemplates } from "{% static 'home/js/tablemanager/injectors/injectortemplates.js' %}";
+
+                                    window.tableManagers = window.tableManagers || {};
+
+                                    try {
+                                        const config = await TableManager.fetchConfiguration(
+                                            'pdb_data_table', //dataTableConfigName
+                                            'clientside', //dataTableConfigVariant
+                                            'pdb_data_table', //columnConfigName
+                                            'basic' //columnConfigVariant
+                                        );
+
+                                        // Multi-select checkboxes with a minimum of two structures are the config defaults
+                                        const tableManager = new TableManager(config.columnsSpecifications, 'single-crystal-group-pdb-table');
+
+                                        tableManager.superHeaderInjectors.registerInjector("Receptor State", function(cellElementArray) {
+                                            return InjectorTemplates.addInfoIconLink(cellElementArray, "https://docs.gpcrdb.org/structures.html#structure-descriptors");
+                                        });
+
+                                        tableManager.initialiseDataTable(config.datatableConfiguration);
+
+                                        // Mirror the selection into the hidden input read by the Go button handler
+                                        tableManager.eventPubSub.subscribe("checkboxStateChanged", function() {
+                                            const pdbs = [];
+                                            tableManager.state.activeCheckBoxes.forEach(cb => pdbs.push(cb.data.pdb_id));
+                                            document.querySelector("#single-crystal-group-tab .crystal-pdb").value = JSON.stringify(pdbs);
+                                            document.querySelector("#single-crystal-group-tab .crystal-count").textContent = pdbs.length;
+                                            document.querySelector("#single-crystal-group-pdbs-modal-text").textContent = `${pdbs.length} structure(s) selected`;
+                                        });
+
+                                        window.tableManagers.singleCrystalGroupTableManager = tableManager;
+                                    } catch (error) {
+                                        console.error('Error initialising PDB table:', error);
+                                    }
+                                </script>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 </div>
@@ -241,16 +280,11 @@
     <script type="text/javascript" src="{% static 'home/js/snap.svg-min.js' %}"> </script>
     <script type="text/javascript" src="{% static 'home/js/typeahead.bundle.min.js' %}"> </script>
 
-    <script src="{% static 'home/js/jquery.dataTables.min.js' %}"> </script>
     <!--<script src="{% static 'home/js/selection.js' %}"> </script>-->
-    <script src="{% static 'home/js/jquery.dataTables.yadcf.js' %}"> </script>
-    <script src="{% static 'home/js/select2.js' %}"> </script>
-    <script src="{% static 'home/js/jquery.tablesorter.js' %}"></script>
+    <script src="{% static 'home/js/frameworks/datatables/datatables_3.1.4_bundle_min.js' %}"> </script>
+    <script src="{% static 'home/js/frameworks/select2/4.1.0/select2.min.js' %}"> </script>
     <!--<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="{% static 'home/js/newick.js' %}"> </script>-->
-
-    <!-- PDB table -->
-    <script type="text/javascript" src="{% static 'home/js/fixed_columns.js' %}"> </script>
 
     <!-- D3 -->
     <script type="text/javascript" src="{% static 'home/js/d3.v3.min.js' %}"> </script>
@@ -266,9 +300,9 @@
 
 {% endblock %}
 {% block addon_css %}
-    <link rel="stylesheet" href="{% static 'home/css/jquery.dataTables.min.css' %}" type="text/css" />
-    <link rel="stylesheet" href="{% static 'home/css/yadcf_bootstrap_version.css' %}" type="text/css" />
-    <link rel="stylesheet" href="{% static 'home/css/select2.css' %}" type="text/css" />
+    <link rel="stylesheet" href="{% static 'home/css/frameworks/select2/4.1.0/select2.min.css' %}" type="text/css" />
+    <link rel="stylesheet" href="{% static 'home/css/frameworks/datatables/datatables_bundle-3.1.4_min.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/tablemanager.css' %}">
 
     <style type="text/css">
         textarea#input-targets-0 {

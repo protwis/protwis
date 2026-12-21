@@ -39,6 +39,12 @@ class Command(BaseCommand):
                             dest='phase',
                             default=None,
                             help='Specify build phase to run (1 or 2, default: None)')
+        parser.add_argument('--gtp_api_key',
+                            type=str,
+                            action='store',
+                            dest='gtp_api_key',
+                            required=True,
+                            help='Specify the Guide To Pharmacology API key to use for downloading ligand data')
         ligand_imports.add_arguments(parser)
 
     def ligand_import_steps(self, options):
@@ -61,7 +67,7 @@ class Command(BaseCommand):
             ['build_blast_database'],
             ['build_links'],
             ['build_construct_proteins'],
-            ['build_experimental_data_light', {'test_run': options['test'], 'no_reload': options['no_reload']}],
+            ['build_experimental_data_light', {'test_run': options['test'], 'no_reload': options['no_reload'], 'gtp_api_key': options['gtp_api_key']}],
             ### ['build_all_gtp_ligands', {'test_run': options['test']}],
             ### ['build_endogenous_data_from_gtp_source', {'test_run': options['test']}],
             ['build_bias_preprocess_data', {'test_run': options['test']}],

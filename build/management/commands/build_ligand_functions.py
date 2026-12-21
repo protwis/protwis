@@ -88,7 +88,7 @@ def get_custom_gtp_ligand_ids(gtp_complete_ligands):
     return ids
 
 
-def load_gtp_source_data():
+def load_gtp_source_data(gtp_api_key):
     """Fetch, cache, and normalise all Guide to Pharmacology source CSVs.
 
     Filters interactions and endogenous data to GPCR-linked ligands only,
@@ -105,18 +105,22 @@ def load_gtp_source_data():
         peptide_ligand_ids      - list[str] ligand IDs from peptides linked to GPCR targets
         gtp_peptides            - normalised DataFrame (all peptides, unfiltered)
     """
-    def _fetch(url):
-        link = get_or_create_url_cache(url, _GTP_CACHE_TTL)
+    def _fetch(url, request_headers):
+        link = get_or_create_url_cache(url, _GTP_CACHE_TTL, request_headers)
         df = pd.read_csv(link, dtype=str, header=1)
         df.columns = [c.strip().lower().replace(" ", "_") for c in df.columns]
         return df
 
-    gtp_uniprot             = _fetch("https://www.guidetopharmacology.org/DATA/GtP_to_UniProt_mapping.csv")
-    gtp_complete_ligands    = _fetch("https://www.guidetopharmacology.org/DATA/ligands.csv")
-    gtp_ligand_mapping      = _fetch("https://www.guidetopharmacology.org/DATA/ligand_id_mapping.csv")
-    gtp_interactions        = _fetch("https://www.guidetopharmacology.org/DATA/interactions.csv")
-    gtp_detailed_endogenous = _fetch("https://www.guidetopharmacology.org/DATA/endogenous_ligand_detailed.csv")
-    gtp_peptides            = _fetch("https://www.guidetopharmacology.org/DATA/peptides.csv")
+    # Create API Key header for GtP requests
+    gtp_request_headers = {"GTP-API-Key": gtp_api_key}
+    gtp_request_url = "https://www.guidetopharmacology.org/gtopdb-downloads?file={}"
+
+    gtp_uniprot             = _fetch(gtp_request_url.format("GtP_to_UniProt_mapping.csv"), gtp_request_headers)
+    gtp_complete_ligands    = _fetch(gtp_request_url.format("ligands.csv"), gtp_request_headers)
+    gtp_ligand_mapping      = _fetch(gtp_request_url.format("ligand_id_mapping.csv"), gtp_request_headers)
+    gtp_interactions        = _fetch(gtp_request_url.format("interactions.csv"), gtp_request_headers)
+    gtp_detailed_endogenous = _fetch(gtp_request_url.format("endogenous_ligand_detailed.csv"), gtp_request_headers)
+    gtp_peptides            = _fetch(gtp_request_url.format("peptides.csv"), gtp_request_headers)
 
     # GPCR target IDs: match GtP UniProt IDs against GPCRdb protein accessions
     gpcr_accessions_base = {
