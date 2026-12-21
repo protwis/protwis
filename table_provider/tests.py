@@ -9,7 +9,10 @@ from table_provider.serializers import (
     GpcrStatisticsSummarySerializer, GpcrStructureBrowserSerializer, PdbStructureSummarySerializer, TABLE_SERIALIZERS,
 )
 from table_provider.serverside.filters import TextFilter, JsonFilter, NumericRangeFilter, BooleanFilter, FilterSet, FilterError
-from table_provider.views import _distinct_json_elements
+from table_provider.views import (
+    _distinct_json_elements, GpcrStructureBrowserSummaryTable, PdbStructureSummaryTable,
+    LigandComplexModelsSummaryTable, HomologyModelsSummaryTable, TargetSelectionSummaryTable,
+)
 from table_provider.serverside.querystringprocessing import DatatablesQueryStringProcessor, QueryStringProcessingError
 from rest_framework import serializers
 
@@ -522,7 +525,7 @@ class SerializerColumnMetadataTestCase(SimpleTestCase):
             'resolution': 'numeric', 'resolution_best': 'boolean', 'state': 'text', 'query_effector': 'text',
             'gprot_bound_likeness': 'numeric', 'tm6_angle': 'numeric', 'signal_protein': 'text',
             'signal_protein_subtype': 'text', 'signal_protein_note': 'text', 'signal_protein_pcntseq': 'numeric',
-            'fusion': 'text', 'antibody': 'text', 'ligand': 'json', 'ligand_role': 'json',
+            'fusion': 'text', 'antibody': 'text', 'ligands': 'json', 'ligand_roles': 'json',
         })
 
     def test_gpcr_datatypes(self):
@@ -558,6 +561,30 @@ class SerializerColumnMetadataTestCase(SimpleTestCase):
         for field in GpcrStructureBrowserSerializer.CHECKBOX_DATA_FIELDS:
             with self.subTest(field=field):
                 GpcrStructureBrowserTable._meta.get_field(field)
+
+    def test_checkbox_fields_cover_every_attribute_the_serializer_reads(self):
+        """The options endpoint loads rows with .only(*checkbox_fields); any other attribute read by the
+        serializer's checkbox column would be deferred and cost one query per row."""
+        class RecordingRow:
+            def __init__(self):
+                self.accessed = set()
+
+            def __getattr__(self, name):
+                self.accessed.add(name)
+                return f'<{name}>'
+
+        views = [
+            GpcrStructureBrowserSummaryTable, PdbStructureSummaryTable, LigandComplexModelsSummaryTable,
+            HomologyModelsSummaryTable, TargetSelectionSummaryTable,
+        ]
+        for view in views:
+            with self.subTest(view=view.__name__):
+                row = RecordingRow()
+                view.serializer_class().get_checkbox(row)
+                self.assertTrue(row.accessed)
+                self.assertLessEqual(row.accessed, set(view.checkbox_fields))
+                for field in view.checkbox_fields:
+                    view.model._meta.get_field(field)
 
     def test_method_fields_map_to_database_columns(self):
         mapping = PdbStructureSummarySerializer.source_mapping()

@@ -180,7 +180,7 @@ class PdbStructureSummaryTable(DataTablesView):
 
     model = PdbTable
     serializer_class = PdbStructureSummarySerializer
-    checkbox_fields = ('id', 'pdb_id')
+    checkbox_fields = ('id', 'pdb_id', 'protein_name_short')
 
     def scope_queryset(self, request):
         """PdbTable restricted by effector / exclude_non_interacting only (no user filters)."""
