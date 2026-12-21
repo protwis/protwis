@@ -243,7 +243,7 @@ def StructureBrowserTableRows():
             'signal_protein_subtype': _signal_protein_subtype(signal_protein) if signal_protein else None,
             'signal_protein_entry_name': (signal_protein.wt_protein.entry_name
                                           if signal_protein and signal_protein.wt_protein else None),
-            'signal_protein_note': (aa_slash_re.sub("\\1 / ", signal_protein.note) or None) if signal_protein else None, #add space to allow breaks in table
+            'signal_protein_note': (aa_slash_re.sub("\\1 / ", signal_protein.note or "") or None) if signal_protein else None, #add space to allow breaks in table
             'signal_protein_pcntseq': signal_protein.wt_coverage if signal_protein else None,
 
             ## Structure ligands (position matched lists of ids, names, types and roles)
