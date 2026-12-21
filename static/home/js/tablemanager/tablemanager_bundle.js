@@ -575,7 +575,19 @@ class DownloadModelsButton extends DownloadSelectedButton {
     }
 }
 
-export { DownloadSelectedButton, DownloadStructuresButton, DownloadModelsButton };
+/**
+ * Downloads the selected ligand complex models as a zip (checkbox data: structure_id, the Structure primary key).
+ */
+class DownloadLigandComplexModelsButton extends DownloadSelectedButton {
+
+    static TEXT = "Download models";
+
+    _download(items) {
+        window.location.href = "/structure/lig_complexmod_download?ids=" + items.map((item) => item.structure_id).join(",");
+    }
+}
+
+export { DownloadSelectedButton, DownloadStructuresButton, DownloadModelsButton, DownloadLigandComplexModelsButton };
 
 
 
@@ -4249,6 +4261,7 @@ class ButtonFactory {
         this.registerButtonType("align_sequences_models", AlignModelSequencesButton);
         this.registerButtonType("download_structures", DownloadStructuresButton);
         this.registerButtonType("download_models", DownloadModelsButton);
+        this.registerButtonType("download_ligand_complex_models", DownloadLigandComplexModelsButton);
         this.registerButtonType("superposition_structures", SuperposeStructuresButton);
         this.registerButtonType("superposition_models", SuperposeModelsButton);
         this.registerButtonType("copy_uniprot_ids", CopyUniprotButton);

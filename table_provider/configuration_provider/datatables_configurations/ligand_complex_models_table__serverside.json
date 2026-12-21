@@ -16,6 +16,6 @@
   "order": [[2, "asc"]],
   "nullValuePlaceholder": "-",
   "lengthMenu": [25, 50, 100, 200],
-  "buttons": [ "clear_selection_default", "clear_filters_default", "column_visibility", "excel_default"],
+  "buttons": [ "clear_selection_default", "clear_filters_default", "column_visibility", "align_sequences_structures", "download_ligand_complex_models", "excel_default"],
   "fixedWidthTable": true
 }

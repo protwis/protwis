@@ -63,4 +63,16 @@ class DownloadModelsButton extends DownloadSelectedButton {
     }
 }
 
-export { DownloadSelectedButton, DownloadStructuresButton, DownloadModelsButton };
+/**
+ * Downloads the selected ligand complex models as a zip (checkbox data: structure_id, the Structure primary key).
+ */
+class DownloadLigandComplexModelsButton extends DownloadSelectedButton {
+
+    static TEXT = "Download models";
+
+    _download(items) {
+        window.location.href = "/structure/lig_complexmod_download?ids=" + items.map((item) => item.structure_id).join(",");
+    }
+}
+
+export { DownloadSelectedButton, DownloadStructuresButton, DownloadModelsButton, DownloadLigandComplexModelsButton };
